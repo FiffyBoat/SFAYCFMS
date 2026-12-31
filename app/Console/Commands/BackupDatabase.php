@@ -27,7 +27,14 @@ class BackupDatabase extends Command
         File::ensureDirectoryExists($directory);
         $path = $directory.DIRECTORY_SEPARATOR.'sfyc-fms-'.now()->format('Ymd-His').'.dump';
         $connection = config('database.connections.pgsql');
-        $process = new Process([(string) env('PG_DUMP_BINARY', 'pg_dump'), '--format=custom', '--no-owner', '--file='.$path, '--host='.$connection['host'], '--port='.(string) $connection['port'], '--username='.$connection['username'], $connection['database']], base_path(), ['PGPASSWORD' => $connection['password']]);
+        $process = new Process(
+            [(string) env('PG_DUMP_BINARY', 'pg_dump'), '--format=custom', '--no-owner', '--file='.$path, '--host='.$connection['host'], '--port='.(string) $connection['port'], '--username='.$connection['username'], $connection['database']],
+            base_path(),
+            [
+                'PGPASSWORD' => (string) $connection['password'],
+                'PGSSLMODE' => (string) ($connection['sslmode'] ?? 'prefer'),
+            ],
+        );
         $process->setTimeout(300);
         $process->run();
 
