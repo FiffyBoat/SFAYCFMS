@@ -35,7 +35,9 @@ class VerifyPayment
                 'verified_at' => now(),
             ]);
 
-            $this->recordJournalEntry->handle($payment->load('member'));
+            if (! $payment->is_historical) {
+                $this->recordJournalEntry->handle($payment->load('member'));
+            }
 
             $receipt = Receipt::query()->create([
                 'payment_id' => $payment->getKey(),

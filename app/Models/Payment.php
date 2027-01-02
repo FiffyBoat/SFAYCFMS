@@ -22,11 +22,11 @@ class Payment extends Model
         return LogOptions::defaults()->logOnly($this->fillable)->logOnlyDirty();
     }
 
-    protected $fillable = ['member_id', 'payment_date', 'amount', 'method', 'reference', 'recorded_by', 'verified_by', 'verified_at', 'status'];
+    protected $fillable = ['member_id', 'payment_date', 'amount', 'method', 'reference', 'recorded_by', 'verified_by', 'verified_at', 'status', 'is_historical'];
 
     protected function casts(): array
     {
-        return ['payment_date' => 'date', 'amount' => 'decimal:2', 'verified_at' => 'datetime'];
+        return ['payment_date' => 'date', 'amount' => 'decimal:2', 'verified_at' => 'datetime', 'is_historical' => 'boolean'];
     }
 
     public function member(): BelongsTo

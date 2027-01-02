@@ -27,7 +27,7 @@ class WelfareFundStats extends StatsOverviewWidget
         $pendingCount = WelfareRequest::query()->where('status', 'submitted')->count();
 
         $totalInflows = (float) FinancialAccount::query()->where('is_active', true)->sum('opening_balance')
-            + (float) Payment::query()->where('status', 'verified')->sum('amount')
+            + (float) Payment::query()->where('status', 'verified')->where('is_historical', false)->sum('amount')
             + (float) Income::query()->where('status', 'verified')->sum('amount')
             + (float) EventTransaction::query()->where('transaction_type', 'income')->sum('amount');
 

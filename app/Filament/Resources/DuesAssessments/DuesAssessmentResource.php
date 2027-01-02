@@ -50,7 +50,7 @@ class DuesAssessmentResource extends Resource
 
     public static function canDeleteAny(): bool
     {
-        return false;
+        return auth()->user()?->can('dues.configure') ?? false;
     }
 
     public static function form(Schema $schema): Schema

@@ -3,12 +3,19 @@
 namespace App\Filament\Resources\DuesAssessments\Tables;
 
 use App\Models\DuesAssessment;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
 
 class DuesAssessmentsTable
 {
@@ -71,6 +78,66 @@ class DuesAssessmentsTable
                 EditAction::make(),
                 DeleteAction::make(),
             ])
-            ->toolbarActions([]);
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('bulkUpdateAmount')
+                        ->label('Update amount (unpaid only)')
+                        ->icon(Heroicon::OutlinedPencilSquare)
+                        ->color('warning')
+                        ->visible(fn (): bool => auth()->user()?->can('dues.configure') ?? false)
+                        ->form([
+                            TextInput::make('amount_due')
+                                ->label('New amount due')
+                                ->prefix('GH₵')
+                                ->numeric()
+                                ->minValue(0.01)
+                                ->required(),
+                        ])
+                        ->action(function (Collection $records, array $data): void {
+                            $updated = 0;
+                            $skipped = 0;
+                            $newAmount = (float) $data['amount_due'];
+
+                            foreach ($records as $record) {
+                                if (! in_array($record->status, ['unpaid', 'open'], true) || $record->paymentAllocations()->exists()) {
+                                    $skipped++;
+
+                                    continue;
+                                }
+
+                                $record->update(['amount_due' => $newAmount]);
+                                $updated++;
+                            }
+
+                            Notification::make()
+                                ->title("Updated {$updated} unpaid assessment(s)")
+                                ->body($skipped > 0 ? "{$skipped} record(s) with existing payments were preserved." : 'All selected unpaid assessments updated.')
+                                ->status($updated > 0 ? 'success' : 'warning')
+                                ->send();
+                        }),
+                    DeleteBulkAction::make()
+                        ->action(function (Collection $records): void {
+                            $deleted = 0;
+                            $skipped = 0;
+
+                            foreach ($records as $record) {
+                                if (! in_array($record->status, ['unpaid', 'open'], true) || $record->paymentAllocations()->exists()) {
+                                    $skipped++;
+
+                                    continue;
+                                }
+
+                                $record->delete();
+                                $deleted++;
+                            }
+
+                            Notification::make()
+                                ->title("Deleted {$deleted} unpaid assessment(s)")
+                                ->body($skipped > 0 ? "{$skipped} record(s) already linked to payments were kept safe." : 'Selected unpaid assessments removed.')
+                                ->status($deleted > 0 ? 'success' : 'warning')
+                                ->send();
+                        }),
+                ]),
+            ]);
     }
 }

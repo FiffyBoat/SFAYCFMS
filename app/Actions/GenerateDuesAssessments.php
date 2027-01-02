@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 class GenerateDuesAssessments
 {
-    public function handle(FinancialYear $financialYear, CarbonInterface $periodStart): int
+    public function handle(FinancialYear $financialYear, CarbonInterface $periodStart, bool $respectDateJoined = false): int
     {
         $periodStart = CarbonImmutable::instance($periodStart)->startOfMonth();
 
@@ -21,24 +21,20 @@ class GenerateDuesAssessments
             throw new DomainException('The assessment period must fall within the financial year.');
         }
 
-        $duesConfiguration = DuesConfiguration::query()
-            ->whereBelongsTo($financialYear)
-            ->whereDate('effective_from', '<=', $periodStart)
-            ->where(function ($query) use ($periodStart): void {
-                $query->whereNull('effective_to')
-                    ->orWhereDate('effective_to', '>=', $periodStart);
-            })
-            ->orderByDesc('effective_from')
-            ->first();
+        $duesConfiguration = $this->resolveConfigurationForMonth($financialYear, $periodStart);
 
         if ($duesConfiguration === null) {
             throw new DomainException('No monthly dues configuration applies to the assessment period.');
         }
 
-        $created = DB::transaction(function () use ($financialYear, $periodStart, $duesConfiguration): int {
+        $created = DB::transaction(function () use ($financialYear, $periodStart, $duesConfiguration, $respectDateJoined): int {
             $timestamp = now();
-            $assessments = Member::query()
-                ->where('status', 'active')
+            $memberQuery = Member::query()->where('status', 'active');
+            if ($respectDateJoined) {
+                $memberQuery->whereDate('date_joined', '<=', $periodStart->endOfMonth()->toDateString());
+            }
+
+            $assessments = $memberQuery
                 ->orderBy('id')
                 ->pluck('id')
                 ->map(fn (int $memberId): array => [
@@ -72,8 +68,12 @@ class GenerateDuesAssessments
      *
      * @return array{created: int, auto_allocated: int}
      */
-    public function handleRange(FinancialYear $financialYear, CarbonInterface $fromMonth, CarbonInterface $toMonth): array
-    {
+    public function handleRange(
+        FinancialYear $financialYear,
+        CarbonInterface $fromMonth,
+        CarbonInterface $toMonth,
+        bool $respectDateJoined = false,
+    ): array {
         $cursor = CarbonImmutable::instance($fromMonth)->startOfMonth();
         $end = CarbonImmutable::instance($toMonth)->startOfMonth();
 
@@ -84,7 +84,7 @@ class GenerateDuesAssessments
         $created = 0;
 
         while ($cursor->lessThanOrEqualTo($end)) {
-            $created += $this->handle($financialYear, $cursor);
+            $created += $this->handle($financialYear, $cursor, $respectDateJoined);
             $cursor = $cursor->addMonth();
         }
 
@@ -94,5 +94,75 @@ class GenerateDuesAssessments
             'created' => $created,
             'auto_allocated' => $autoAllocated,
         ];
+    }
+
+    /**
+     * Update already-generated unpaid monthly dues rows to match corrected DuesConfiguration rates.
+     */
+    public function syncRateRange(FinancialYear $financialYear, CarbonInterface $fromMonth, CarbonInterface $toMonth): int
+    {
+        $cursor = CarbonImmutable::instance($fromMonth)->startOfMonth();
+        $end = CarbonImmutable::instance($toMonth)->startOfMonth();
+
+        if ($end->isBefore($cursor)) {
+            throw new DomainException('The end month must be on or after the start month.');
+        }
+
+        $updated = 0;
+
+        while ($cursor->lessThanOrEqualTo($end)) {
+            $config = $this->resolveConfigurationForMonth($financialYear, $cursor);
+            if ($config !== null) {
+                $updated += DuesAssessment::query()
+                    ->where('financial_year_id', $financialYear->getKey())
+                    ->where('assessment_type', 'dues')
+                    ->whereDate('period_start', $cursor->toDateString())
+                    ->whereIn('status', ['unpaid', 'open'])
+                    ->whereDoesntHave('paymentAllocations')
+                    ->update(['amount_due' => $config->amount, 'updated_at' => now()]);
+            }
+
+            $cursor = $cursor->addMonth();
+        }
+
+        return $updated;
+    }
+
+    /**
+     * Delete mistakenly generated unpaid assessments that have no payments allocated.
+     */
+    public function clearUnpaidBatch(
+        FinancialYear $financialYear,
+        CarbonInterface $fromDate,
+        CarbonInterface $toDate,
+        string $assessmentType = 'dues',
+    ): int {
+        $start = CarbonImmutable::instance($fromDate)->startOfDay();
+        $end = CarbonImmutable::instance($toDate)->endOfDay();
+
+        if ($end->isBefore($start)) {
+            throw new DomainException('The end date must be on or after the start date.');
+        }
+
+        return DuesAssessment::query()
+            ->where('financial_year_id', $financialYear->getKey())
+            ->where('assessment_type', $assessmentType)
+            ->whereBetween('period_start', [$start->toDateString(), $end->toDateString()])
+            ->whereIn('status', ['unpaid', 'open'])
+            ->whereDoesntHave('paymentAllocations')
+            ->delete();
+    }
+
+    private function resolveConfigurationForMonth(FinancialYear $financialYear, CarbonImmutable $periodStart): ?DuesConfiguration
+    {
+        return DuesConfiguration::query()
+            ->whereBelongsTo($financialYear)
+            ->whereDate('effective_from', '<=', $periodStart)
+            ->where(function ($query) use ($periodStart): void {
+                $query->whereNull('effective_to')
+                    ->orWhereDate('effective_to', '>=', $periodStart);
+            })
+            ->orderByDesc('effective_from')
+            ->first();
     }
 }

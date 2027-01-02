@@ -59,6 +59,12 @@ class PaymentsTable
                     ->badge()
                     ->color(fn (string $state): string => $state === 'momo' ? 'info' : 'gray')
                     ->formatStateUsing(fn (string $state): string => $state === 'momo' ? 'Mobile Money' : 'Cash'),
+                TextColumn::make('is_historical')
+                    ->label('Origin')
+                    ->badge()
+                    ->color(fn (bool $state): string => $state ? 'gray' : 'primary')
+                    ->formatStateUsing(fn (bool $state): string => $state ? 'Historical' : 'Live')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('reference')
                     ->placeholder('—')
                     ->searchable(),
@@ -94,6 +100,9 @@ class PaymentsTable
                     ]),
                 SelectFilter::make('method')
                     ->options(['cash' => 'Cash', 'momo' => 'Mobile Money']),
+                SelectFilter::make('is_historical')
+                    ->label('Record type')
+                    ->options([0 => 'Live payments', 1 => 'Historical / pre-cutover']),
             ])
             ->recordActions([
                 Action::make('verify')

@@ -7,6 +7,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 
 class PaymentForm
@@ -36,6 +37,10 @@ class PaymentForm
                 TextInput::make('reference')
                     ->placeholder('MoMo transaction ID or cash book ref')
                     ->maxLength(255),
+                Toggle::make('is_historical')
+                    ->label('Historical / pre-cutover payment')
+                    ->helperText('Turn ON for old paper-book payments from past years so they clear historical dues without inflating current cash balances.')
+                    ->default(false),
                 Hidden::make('recorded_by')
                     ->default(fn (): ?int => auth()->id())
                     ->dehydratedWhenHidden(),
