@@ -36,6 +36,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('2.25rem')
             ->favicon(asset('favicon.svg'))
             ->login()
+            ->passwordReset()
             ->colors([
                 'primary' => Color::Emerald,
             ])
