@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Choose new password | SFYC</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/sfyc-logo.jpg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="relative min-h-screen bg-emerald-950 text-slate-900 antialiased">
@@ -18,7 +18,10 @@
     </div>
     <main class="relative z-10 flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
         <section class="w-full max-w-md rounded-2xl border border-white/20 bg-white/95 p-6 shadow-2xl backdrop-blur-md sm:p-8">
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">SFYC Member Portal</p>
+            <div class="mb-4 flex items-center gap-3">
+                <img src="{{ asset('images/sfyc-logo.jpg') }}" alt="SFYC Crest" class="h-11 w-11 shrink-0 rounded-full bg-white object-cover ring-2 ring-emerald-700/20 shadow-xs">
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">SFYC Member Portal</p>
+            </div>
             <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Choose a new password</h1>
             <p class="mt-2 text-sm text-slate-600">Use at least 12 characters for your choir account security.</p>
 

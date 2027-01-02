@@ -33,8 +33,8 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->brandName('SFYC Finance')
             ->brandLogo(fn () => view('filament.brand-logo'))
-            ->brandLogoHeight('2.25rem')
-            ->favicon(asset('favicon.svg'))
+            ->brandLogoHeight('2.5rem')
+            ->favicon(asset('images/sfyc-logo.jpg'))
             ->login()
             ->passwordReset()
             ->colors([
@@ -43,23 +43,42 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->databaseNotifications()
             ->renderHook(PanelsRenderHook::HEAD_END, function (): string|HtmlString {
+                $responsiveCss = <<<'CSS'
+<style>
+    @media (max-width: 639px) {
+        .fi-topbar .fi-brand-sub {
+            display: none !important;
+        }
+        .fi-topbar .fi-logo img {
+            height: 2rem !important;
+            width: 2rem !important;
+        }
+    }
+    .fi-header {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+</style>
+CSS;
+
                 if (! request()->routeIs('filament.admin.auth.*')) {
-                    return '';
+                    return new HtmlString($responsiveCss);
                 }
 
                 $imageUrl = asset('images/choir-hero.jpg');
 
-                return new HtmlString(<<<HTML
+                return new HtmlString($responsiveCss.<<<HTML
 <style>
     body.fi-body {
         background-color: #022c22 !important;
         position: relative;
+        min-height: 100vh;
     }
     body.fi-body::before {
         content: "";
         position: fixed;
         inset: 0;
-        background-image: linear-gradient(135deg, rgba(2, 44, 34, 0.78), rgba(15, 23, 42, 0.74)), url('{$imageUrl}');
+        background-image: linear-gradient(135deg, rgba(2, 44, 34, 0.8), rgba(15, 23, 42, 0.76)), url('{$imageUrl}');
         background-size: cover;
         background-position: center 24%;
         pointer-events: none;
@@ -69,6 +88,11 @@ class AdminPanelProvider extends PanelProvider
         background-color: transparent !important;
         position: relative;
         z-index: 1;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .fi-simple-main {
+        backdrop-filter: blur(8px);
     }
 </style>
 HTML);

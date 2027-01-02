@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') | SFYC Financial Management System</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/sfyc-logo.jpg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="relative min-h-screen bg-emerald-950 text-slate-900 antialiased">
@@ -18,7 +18,8 @@
     </div>
 
     <main class="relative z-10 flex min-h-screen items-center justify-center px-4 py-12 sm:px-6">
-        <section class="w-full max-w-lg rounded-3xl border border-white/20 bg-white/95 p-8 text-center shadow-2xl backdrop-blur-md">
+        <section class="w-full max-w-lg rounded-3xl border border-white/20 bg-white/95 p-6 text-center shadow-2xl backdrop-blur-md sm:p-8">
+            <img src="{{ asset('images/sfyc-logo.jpg') }}" alt="SFYC Crest" class="mx-auto mb-3 h-14 w-14 rounded-full bg-white object-cover ring-2 ring-emerald-700/20 shadow-xs">
             <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">St. Francis of Assisi Youth Choir</p>
             <p class="mt-4 text-5xl font-extrabold tracking-tight text-emerald-950">@yield('code')</p>
             <h1 class="mt-3 text-2xl font-bold text-slate-900">@yield('title')</h1>

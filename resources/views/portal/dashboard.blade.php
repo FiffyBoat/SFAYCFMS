@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My SFYC Account</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/sfyc-logo.jpg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
@@ -18,14 +18,21 @@
             >
             <div class="pointer-events-none absolute inset-0 bg-linear-to-r from-emerald-950/95 via-emerald-950/80 to-slate-950/65" aria-hidden="true"></div>
             <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                <div class="max-w-2xl">
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">St. Francis of Assisi Youth Choir</p>
-                        @if ($member)
-                            <span class="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-100 ring-1 ring-white/15">{{ $member->membership_no }}</span>
-                        @endif
+                <div class="max-w-2xl min-w-0">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <img
+                            src="{{ asset('images/sfyc-logo.jpg') }}"
+                            alt="St. Francis of Assisi Youth Choir Crest"
+                            class="h-11 w-11 shrink-0 rounded-full bg-white object-cover ring-2 ring-emerald-300/60 shadow-md sm:h-12 sm:w-12"
+                        >
+                        <div class="flex flex-wrap items-center gap-2">
+                            <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">St. Francis of Assisi Youth Choir</p>
+                            @if ($member)
+                                <span class="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-100 ring-1 ring-white/15">{{ $member->membership_no }}</span>
+                            @endif
+                        </div>
                     </div>
-                    <h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">My SFYC Account</h1>
+                    <h1 class="mt-3 text-2xl font-bold tracking-tight sm:text-4xl">My SFYC Account</h1>
                     <p class="mt-3 max-w-xl text-sm leading-6 text-emerald-50/85 sm:text-base">
                         Welcome, {{ auth()->user()->name }}. Review your verified payments, dues balance, shareable receipts, and choir welfare support in one place.
                     </p>

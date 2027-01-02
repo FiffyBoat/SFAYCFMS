@@ -4,13 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Change password | SFYC</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/sfyc-logo.jpg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
     <main class="mx-auto max-w-xl px-4 py-10 sm:px-6">
         <a class="inline-flex items-center text-sm font-semibold text-emerald-700 hover:text-emerald-900" href="{{ route('portal.dashboard') }}">← Back to my account</a>
         <section class="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <div class="mb-3 flex items-center gap-3">
+                <img src="{{ asset('images/sfyc-logo.jpg') }}" alt="SFYC Crest" class="h-10 w-10 shrink-0 rounded-full bg-white object-cover ring-1 ring-emerald-700/20">
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">SFYC Member Account</p>
+            </div>
             <h1 class="text-2xl font-bold tracking-tight text-slate-900">Change password</h1>
             <p class="mt-2 text-sm text-slate-600">Use your temporary password once, then choose a private password of at least 12 characters.</p>
             @if ($errors->any())

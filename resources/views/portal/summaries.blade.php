@@ -4,16 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Published summaries | SFYC</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/sfyc-logo.jpg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
     <main class="mx-auto max-w-4xl px-4 py-10 sm:px-6">
         <a class="inline-flex items-center text-sm font-semibold text-emerald-700 hover:text-emerald-900" href="{{ route('portal.dashboard') }}">← Back to my account</a>
-        <header class="mt-6">
-            <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">SFYC transparency</p>
-            <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Published financial summaries</h1>
-            <p class="mt-2 text-sm text-slate-600 sm:text-base">Official choir financial statements reviewed, approved, and published by the executive.</p>
+        <header class="mt-6 flex items-start gap-3.5">
+            <img src="{{ asset('images/sfyc-logo.jpg') }}" alt="SFYC Crest" class="h-12 w-12 shrink-0 rounded-full bg-white object-cover ring-2 ring-emerald-700/20 shadow-xs sm:h-14 sm:w-14">
+            <div class="min-w-0">
+                <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">SFYC transparency</p>
+                <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Published financial summaries</h1>
+                <p class="mt-2 text-sm text-slate-600 sm:text-base">Official choir financial statements reviewed, approved, and published by the executive.</p>
+            </div>
         </header>
         <div class="mt-8 space-y-5">
             @forelse ($summaries as $summary)

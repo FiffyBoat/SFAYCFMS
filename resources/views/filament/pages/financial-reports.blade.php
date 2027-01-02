@@ -4,6 +4,10 @@
             display: flex;
             flex-direction: column;
             gap: 1.5rem;
+            min-width: 0;
+        }
+        .sfyc-report-stack > * {
+            min-width: 0;
         }
         .sfyc-mode-tabs {
             display: flex;
@@ -135,6 +139,9 @@
             grid-template-columns: 1fr;
             gap: 1.5rem;
         }
+        .sfyc-two-col > * {
+            min-width: 0;
+        }
         @media (min-width: 1024px) {
             .sfyc-two-col {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -142,6 +149,7 @@
         }
         .sfyc-table-wrap {
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
         }
         .sfyc-table {
             width: 100%;
@@ -188,9 +196,10 @@
         }
         .sfyc-dl-row {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 1rem;
+            gap: 0.5rem 1rem;
             padding: 0.75rem 0;
             border-bottom: 1px solid rgb(15 23 42 / 0.06);
             font-size: 0.875rem;

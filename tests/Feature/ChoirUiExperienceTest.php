@@ -43,6 +43,7 @@ class ChoirUiExperienceTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('St. Francis of Assisi Youth Choir')
+            ->assertSee('sfyc-logo.jpg')
             ->assertSee('Member sign in')
             ->assertSee('Executive sign in')
             ->assertDontSee('Laracasts')
@@ -128,7 +129,9 @@ class ChoirUiExperienceTest extends TestCase
             ->get('/reports/financial/print?start_date=2026-01-01&end_date=2026-03-31&report_title=Q1+2026+Quarterly+Financial+Report')
             ->assertOk()
             ->assertSee('Q1 2026 Quarterly Financial Report')
-            ->assertSee('Total period income (earned)');
+            ->assertSee('Total period income (earned)')
+            ->assertSee('sfyc-logo.jpg')
+            ->assertSee('page-watermark');
 
         $this->actingAs($president)
             ->get('/reports/financial.csv?start_date=2026-01-01&end_date=2026-12-31&report_title=2026+Annual+Financial+Report')
@@ -163,6 +166,8 @@ class ChoirUiExperienceTest extends TestCase
             ->assertOk()
             ->assertSee($receipt->receipt_number)
             ->assertSee($receipt->verification_code)
+            ->assertSee('sfyc-logo.jpg')
+            ->assertSee('sfyc-doc-watermark')
             ->assertSee('<svg', false)
             ->assertSee('Share via WhatsApp');
 

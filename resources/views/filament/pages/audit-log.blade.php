@@ -4,8 +4,13 @@
             display: flex;
             flex-direction: column;
             gap: 1.25rem;
+            min-width: 0;
+        }
+        .sfyc-audit-stack > * {
+            min-width: 0;
         }
         .sfyc-audit-search {
+            width: 100%;
             max-width: 28rem;
         }
         .sfyc-audit-label {

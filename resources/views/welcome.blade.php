@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SFYC Financial Management System</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/sfyc-logo.jpg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="relative min-h-screen bg-slate-50 text-slate-900 antialiased">
@@ -18,19 +18,19 @@
         <div class="pointer-events-none absolute inset-0 bg-linear-to-r from-emerald-950/92 via-emerald-950/75 to-slate-950/55" aria-hidden="true"></div>
         <div class="pointer-events-none absolute inset-0 bg-linear-to-t from-emerald-950/85 via-transparent to-emerald-950/35" aria-hidden="true"></div>
         <div class="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-            <header class="flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 ring-1 ring-emerald-400/30">
-                        <svg class="h-5 w-5 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
-                        </svg>
-                    </span>
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">St. Francis of Assisi Youth Choir</p>
-                        <p class="text-sm font-medium text-white/90">Financial Management System</p>
+            <header class="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                <div class="flex items-center gap-3.5">
+                    <img
+                        src="{{ asset('images/sfyc-logo.jpg') }}"
+                        alt="St. Francis of Assisi Catholic Church Awoshie-Anyaa Crest"
+                        class="h-12 w-12 shrink-0 rounded-full bg-white object-cover ring-2 ring-emerald-300/60 shadow-md sm:h-14 sm:w-14"
+                    >
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">St. Francis of Assisi Youth Choir</p>
+                        <p class="text-sm font-medium text-white/90">Awoshie - Anyaa · Financial Management System</p>
                     </div>
                 </div>
-                <nav class="flex flex-wrap items-center gap-3 text-sm font-semibold" aria-label="Primary navigation">
+                <nav class="flex flex-wrap items-center gap-2.5 text-sm font-semibold sm:gap-3" aria-label="Primary navigation">
                     @auth
                         <a class="rounded-xl bg-white px-4 py-2 text-emerald-950 shadow-sm transition hover:bg-emerald-50" href="{{ route('portal.dashboard') }}">
                             My SFYC Account

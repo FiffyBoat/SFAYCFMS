@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Member sign in | SFYC</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/sfyc-logo.jpg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="relative min-h-screen bg-emerald-950 text-slate-900 antialiased">
@@ -24,6 +24,13 @@
                 </a>
             </div>
             <section class="rounded-2xl border border-white/20 bg-white/95 p-6 shadow-2xl backdrop-blur-md sm:p-8">
+                <div class="mb-4 flex items-center gap-3">
+                    <img src="{{ asset('images/sfyc-logo.jpg') }}" alt="SFYC Crest" class="h-12 w-12 shrink-0 rounded-full bg-white object-cover ring-2 ring-emerald-700/20 shadow-xs">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">SFYC Member Portal</p>
+                        <p class="text-xs text-slate-500">Awoshie - Anyaa</p>
+                    </div>
+                </div>
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Member sign in</h1>
                 <p class="mt-2 text-sm text-slate-600">Access your private choir dues, shareable receipts, and choir welfare support.</p>
 
