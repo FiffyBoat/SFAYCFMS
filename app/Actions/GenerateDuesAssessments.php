@@ -35,7 +35,7 @@ class GenerateDuesAssessments
             throw new DomainException('No monthly dues configuration applies to the assessment period.');
         }
 
-        return DB::transaction(function () use ($financialYear, $periodStart, $duesConfiguration): int {
+        $created = DB::transaction(function () use ($financialYear, $periodStart, $duesConfiguration): int {
             $timestamp = now();
             $assessments = Member::query()
                 ->where('status', 'active')
@@ -59,5 +59,40 @@ class GenerateDuesAssessments
 
             return DuesAssessment::query()->insertOrIgnore($assessments);
         });
+
+        if ($created > 0) {
+            app(AllocatePayment::class)->allocateAllOpenCredits();
+        }
+
+        return $created;
+    }
+
+    /**
+     * Generate monthly dues assessments across a continuous range of months (e.g. full financial year).
+     *
+     * @return array{created: int, auto_allocated: int}
+     */
+    public function handleRange(FinancialYear $financialYear, CarbonInterface $fromMonth, CarbonInterface $toMonth): array
+    {
+        $cursor = CarbonImmutable::instance($fromMonth)->startOfMonth();
+        $end = CarbonImmutable::instance($toMonth)->startOfMonth();
+
+        if ($end->isBefore($cursor)) {
+            throw new DomainException('The end month must be on or after the start month.');
+        }
+
+        $created = 0;
+
+        while ($cursor->lessThanOrEqualTo($end)) {
+            $created += $this->handle($financialYear, $cursor);
+            $cursor = $cursor->addMonth();
+        }
+
+        $autoAllocated = $created > 0 ? app(AllocatePayment::class)->allocateAllOpenCredits() : 0;
+
+        return [
+            'created' => $created,
+            'auto_allocated' => $autoAllocated,
+        ];
     }
 }

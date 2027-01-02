@@ -121,14 +121,14 @@ class ChoirUiExperienceTest extends TestCase
             ->assertOk()
             ->assertSee('Quarterly Report')
             ->assertSee('Annual Report')
-            ->assertSee('Total verified income')
+            ->assertSee('Total period income (earned)')
             ->assertSee('Member dues arrears');
 
         $this->actingAs($president)
             ->get('/reports/financial/print?start_date=2026-01-01&end_date=2026-03-31&report_title=Q1+2026+Quarterly+Financial+Report')
             ->assertOk()
             ->assertSee('Q1 2026 Quarterly Financial Report')
-            ->assertSee('Total verified income');
+            ->assertSee('Total period income (earned)');
 
         $this->actingAs($president)
             ->get('/reports/financial.csv?start_date=2026-01-01&end_date=2026-12-31&report_title=2026+Annual+Financial+Report')

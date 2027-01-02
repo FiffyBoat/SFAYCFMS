@@ -28,7 +28,9 @@ class UserForm
                     ->getOptionLabelFromRecordUsing(fn (Member $record): string => "{$record->membership_no} — {$record->first_name} {$record->last_name}")
                     ->searchable(['membership_no', 'first_name', 'last_name'])
                     ->preload(),
-                Select::make('role')
+                Select::make('roles')
+                    ->label('Roles')
+                    ->multiple()
                     ->options([
                         'President' => 'President',
                         'Treasurer' => 'Treasurer',
@@ -38,7 +40,8 @@ class UserForm
                         'Welfare Committee' => 'Welfare Committee',
                         'Member' => 'Member',
                     ])
-                    ->default(fn (?User $record): ?string => $record?->getRoleNames()->first())
+                    ->default(fn (?User $record): array => $record?->getRoleNames()->all() ?? [])
+                    ->helperText('You can assign multiple roles to one person (e.g. Financial Secretary + Treasurer) and separate them later.')
                     ->required(fn (string $operation): bool => $operation === 'create')
                     ->dehydrated(false),
                 Toggle::make('is_active')

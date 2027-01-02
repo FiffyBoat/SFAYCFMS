@@ -13,11 +13,11 @@ class Member extends Model
     /** @use HasFactory<MemberFactory> */
     use HasFactory;
 
-    protected $fillable = ['membership_no', 'first_name', 'last_name', 'phone', 'email', 'date_joined', 'status', 'emergency_contact'];
+    protected $fillable = ['membership_no', 'first_name', 'last_name', 'phone', 'email', 'date_joined', 'status', 'emergency_contact', 'last_reminded_at'];
 
     protected function casts(): array
     {
-        return ['date_joined' => 'date'];
+        return ['date_joined' => 'date', 'last_reminded_at' => 'datetime'];
     }
 
     public function user(): HasOne

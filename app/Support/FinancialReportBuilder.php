@@ -23,9 +23,12 @@ class FinancialReportBuilder
      *     start: CarbonImmutable,
      *     end: CarbonImmutable,
      *     duesIncome: float,
+     *     duesCashCollected: float,
      *     otherIncome: float,
      *     eventIncome: float,
      *     income: float,
+     *     cashInflow: float,
+     *     prepaidAdvanceHeld: float,
      *     generalExpenses: float,
      *     welfareDisbursed: float,
      *     eventExpenses: float,
@@ -50,7 +53,11 @@ class FinancialReportBuilder
             $end = $start->endOfDay();
         }
 
-        $duesIncome = (float) Payment::query()
+        $duesIncome = (float) PaymentAllocation::query()
+            ->whereHas('duesAssessment', fn (Builder $query): Builder => $query->whereBetween('period_start', [$start->toDateString(), $end->toDateString()]))
+            ->whereHas('payment', fn (Builder $query): Builder => $query->where('status', 'verified'))
+            ->sum('amount');
+        $duesCashCollected = (float) Payment::query()
             ->where('status', 'verified')
             ->whereBetween('payment_date', [$start->toDateString(), $end->toDateString()])
             ->sum('amount');
@@ -63,6 +70,17 @@ class FinancialReportBuilder
             ->whereHas('event', fn (Builder $query): Builder => $query->whereBetween('event_date', [$start->toDateString(), $end->toDateString()]))
             ->sum('amount');
         $income = $duesIncome + $otherIncome + $eventIncome;
+        $cashInflow = $duesCashCollected + $otherIncome + $eventIncome;
+
+        $totalVerifiedPaymentsAsOfEnd = (float) Payment::query()
+            ->where('status', 'verified')
+            ->whereDate('payment_date', '<=', $end->toDateString())
+            ->sum('amount');
+        $allocatedThroughEnd = (float) PaymentAllocation::query()
+            ->whereHas('duesAssessment', fn (Builder $query): Builder => $query->whereDate('period_start', '<=', $end->toDateString()))
+            ->whereHas('payment', fn (Builder $query): Builder => $query->where('status', 'verified')->whereDate('payment_date', '<=', $end->toDateString()))
+            ->sum('amount');
+        $prepaidAdvanceHeld = max(round($totalVerifiedPaymentsAsOfEnd - $allocatedThroughEnd, 2), 0.0);
 
         $generalExpenses = (float) ExpenseDisbursement::query()
             ->whereBetween('disbursed_at', [$start, $end])
@@ -76,12 +94,11 @@ class FinancialReportBuilder
             ->sum('amount');
         $expenses = $generalExpenses + $welfareDisbursed + $eventExpenses;
 
-        $duesQuery = DuesAssessment::query()->whereBetween('period_start', [$start->toDateString(), $end->toDateString()]);
+        $duesQuery = DuesAssessment::query()
+            ->whereBetween('period_start', [$start->toDateString(), $end->toDateString()])
+            ->where('status', '!=', 'waived');
         $duesAssessed = max((float) $duesQuery->sum('amount_due') - (float) $duesQuery->sum('adjustment_amount'), 0.0);
-        $duesPaid = (float) PaymentAllocation::query()
-            ->whereHas('duesAssessment', fn (Builder $query): Builder => $query->whereBetween('period_start', [$start->toDateString(), $end->toDateString()]))
-            ->whereHas('payment', fn (Builder $query): Builder => $query->where('status', 'verified')->whereBetween('payment_date', [$start->toDateString(), $end->toDateString()]))
-            ->sum('amount');
+        $duesPaid = $duesIncome;
 
         $budgetAllocated = (float) BudgetItem::query()
             ->whereHas('budget.financialYear', fn (Builder $query): Builder => $query->whereDate('start_date', '<=', $end->toDateString())->whereDate('end_date', '>=', $start->toDateString()))
@@ -92,9 +109,12 @@ class FinancialReportBuilder
             'start' => $start,
             'end' => $end,
             'duesIncome' => $duesIncome,
+            'duesCashCollected' => $duesCashCollected,
             'otherIncome' => $otherIncome,
             'eventIncome' => $eventIncome,
             'income' => $income,
+            'cashInflow' => $cashInflow,
+            'prepaidAdvanceHeld' => $prepaidAdvanceHeld,
             'generalExpenses' => $generalExpenses,
             'welfareDisbursed' => $welfareDisbursed,
             'eventExpenses' => $eventExpenses,
@@ -129,9 +149,9 @@ class FinancialReportBuilder
             $rangeStart = $cursor->greaterThan($start) ? $cursor : $start;
             $rangeEnd = $monthEnd->lessThan($end) ? $monthEnd : $end;
 
-            $monthIncome = (float) Payment::query()
-                ->where('status', 'verified')
-                ->whereBetween('payment_date', [$rangeStart->toDateString(), $rangeEnd->toDateString()])
+            $monthIncome = (float) PaymentAllocation::query()
+                ->whereHas('duesAssessment', fn (Builder $query): Builder => $query->whereBetween('period_start', [$rangeStart->toDateString(), $rangeEnd->toDateString()]))
+                ->whereHas('payment', fn (Builder $query): Builder => $query->where('status', 'verified'))
                 ->sum('amount')
                 + (float) Income::query()
                     ->where('status', 'verified')
@@ -189,7 +209,9 @@ class FinancialReportBuilder
      */
     public function arrearsMembers(?CarbonImmutable $asOf = null): array
     {
-        $cutoff = ($asOf ?? CarbonImmutable::now())->toDateString();
+        $endOfCurrentMonth = CarbonImmutable::now()->endOfMonth();
+        $target = $asOf ?? CarbonImmutable::now();
+        $cutoff = ($target->greaterThan($endOfCurrentMonth) ? $endOfCurrentMonth : $target)->toDateString();
 
         return Member::query()
             ->where('status', 'active')

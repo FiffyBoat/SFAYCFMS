@@ -45,9 +45,9 @@
 
     <div class="grid">
         <div class="card">
-            <div class="label">Total verified income</div>
+            <div class="label">Total period income (earned)</div>
             <div class="value">GH₵ {{ number_format($income, 2) }}</div>
-            <div class="sub">Dues: GH₵ {{ number_format($duesIncome, 2) }} · Other: GH₵ {{ number_format($otherIncome, 2) }} · Events: GH₵ {{ number_format($eventIncome, 2) }}</div>
+            <div class="sub">Dues: GH₵ {{ number_format($duesIncome, 2) }} · Other: GH₵ {{ number_format($otherIncome, 2) }} · Events: GH₵ {{ number_format($eventIncome, 2) }}<br>Cash collected: GH₵ {{ number_format($cashInflow, 2) }} · Advance held: GH₵ {{ number_format($prepaidAdvanceHeld, 2) }}</div>
         </div>
         <div class="card">
             <div class="label">Total disbursements</div>
@@ -102,7 +102,9 @@
     <table>
         <tbody>
             <tr><td>Net dues assessed</td><td class="num">GH₵ {{ number_format($duesAssessed, 2) }}</td></tr>
-            <tr><td>Dues collected &amp; allocated</td><td class="num">GH₵ {{ number_format($duesPaid, 2) }} ({{ number_format($collectionRate, 1) }}%)</td></tr>
+            <tr><td>Dues earned for this period</td><td class="num">GH₵ {{ number_format($duesPaid, 2) }} ({{ number_format($collectionRate, 1) }}%)</td></tr>
+            <tr><td>Dues cash/MoMo collected in period</td><td class="num">GH₵ {{ number_format($duesCashCollected, 2) }}</td></tr>
+            <tr><td>Advance dues held (for later months)</td><td class="num">GH₵ {{ number_format($prepaidAdvanceHeld, 2) }}</td></tr>
             <tr><td>Outstanding arrears (period)</td><td class="num">GH₵ {{ number_format($arrears, 2) }}</td></tr>
             <tr><td>Budget allocated</td><td class="num">GH₵ {{ number_format($budgetAllocated, 2) }}</td></tr>
             <tr><td>Remaining budget vs period outflows</td><td class="num">{{ $budgetRemaining < 0 ? '-' : '' }}GH₵ {{ number_format(abs($budgetRemaining), 2) }}</td></tr>

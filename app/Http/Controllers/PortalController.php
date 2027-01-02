@@ -6,6 +6,8 @@ use App\Models\DuesAssessment;
 use App\Models\Income;
 use App\Models\Payment;
 use App\Models\WelfareRequest;
+use App\Support\MemberDuesSummary;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -20,11 +22,14 @@ class PortalController extends Controller
 
         if ($member === null) {
             return view('portal.dashboard', [
+                'advanceCredit' => 0,
                 'assessments' => collect(),
                 'canAccessAdmin' => $canAccessAdmin,
+                'currentMonthStart' => CarbonImmutable::now()->startOfMonth()->toDateString(),
                 'member' => null,
                 'memberContributions' => collect(),
                 'outstandingBalance' => 0,
+                'overdueBalance' => 0,
                 'payments' => collect(),
                 'totalDue' => 0,
                 'totalPaid' => 0,
@@ -72,12 +77,17 @@ class PortalController extends Controller
             ->latest('decided_at')
             ->get(['id', 'request_type', 'amount_requested', 'approved_amount', 'status', 'decided_at', 'created_at']);
 
+        $duesSummary = app(MemberDuesSummary::class)->forMember($member);
+
         return view('portal.dashboard', [
+            'advanceCredit' => $duesSummary['advance_credit'],
             'assessments' => $assessments,
             'canAccessAdmin' => $canAccessAdmin,
+            'currentMonthStart' => CarbonImmutable::now()->startOfMonth()->toDateString(),
             'member' => $member,
             'memberContributions' => $memberContributions,
             'outstandingBalance' => max($totalDue - $totalPaid, 0),
+            'overdueBalance' => $duesSummary['overdue_balance'],
             'payments' => $payments,
             'totalDue' => $totalDue,
             'totalPaid' => $totalPaid,

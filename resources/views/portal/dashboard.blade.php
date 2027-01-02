@@ -51,11 +51,25 @@
         @if ($member)
             <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex flex-wrap items-center gap-3">
-                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold {{ $outstandingBalance > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }}">
-                        {{ $outstandingBalance > 0 ? 'Dues balance pending' : 'Dues up to date' }}
+                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold {{ $overdueBalance > 0 ? 'bg-red-100 text-red-800' : ($advanceCredit > 0 ? 'bg-sky-100 text-sky-800' : ($outstandingBalance > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800')) }}">
+                        @if ($overdueBalance > 0)
+                            Overdue balance: GH₵ {{ number_format($overdueBalance, 2) }}
+                        @elseif ($advanceCredit > 0)
+                            Paid in advance (Credit: GH₵ {{ number_format($advanceCredit, 2) }})
+                        @elseif ($outstandingBalance > 0)
+                            Dues balance pending
+                        @else
+                            Dues up to date
+                        @endif
                     </span>
                     <p class="text-sm text-slate-600">
-                        {{ $outstandingBalance > 0 ? 'Please contact the Financial Secretary after making your Mobile Money or cash payment for verification.' : 'Thank you for keeping your choir dues up to date.' }}
+                        @if ($overdueBalance > 0)
+                            Please contact the Financial Secretary / Treasurer after making your Mobile Money or cash payment so your receipt can be verified.
+                        @elseif ($advanceCredit > 0)
+                            Thank you! Your advance dues credit covers upcoming monthly assessments automatically.
+                        @else
+                            Thank you for keeping your choir dues up to date.
+                        @endif
                     </p>
                 </div>
                 <a class="inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50" href="{{ route('portal.summaries') }}">
@@ -103,6 +117,7 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($assessments as $assessment)
                             @php($assessmentBalance = max($assessment->net_amount_due - (float) ($assessment->paid_amount ?? 0), 0))
+                            @php($isOverdue = $assessmentBalance > 0 && $assessment->status !== 'waived' && $assessment->period_start->toDateString() <= $currentMonthStart)
                             <tr>
                                 <td class="whitespace-nowrap px-5 py-4 font-medium text-slate-900">
                                     {{ $assessment->period_start->format('F Y') }}
@@ -118,10 +133,10 @@
                                     @endif
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-4 text-slate-700">GH₵ {{ number_format($assessment->paid_amount ?? 0, 2) }}</td>
-                                <td class="whitespace-nowrap px-5 py-4 {{ $assessmentBalance > 0 ? 'font-semibold text-amber-700' : 'font-semibold text-emerald-700' }}">GH₵ {{ number_format($assessmentBalance, 2) }}</td>
+                                <td class="whitespace-nowrap px-5 py-4 {{ $isOverdue ? 'font-semibold text-red-700' : ($assessmentBalance > 0 ? 'font-semibold text-amber-700' : 'font-semibold text-emerald-700') }}">GH₵ {{ number_format($assessmentBalance, 2) }}</td>
                                 <td class="whitespace-nowrap px-5 py-4">
-                                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ match ($assessment->status) { 'paid' => 'bg-emerald-100 text-emerald-800', 'waived' => 'bg-slate-100 text-slate-700', 'partial' => 'bg-sky-100 text-sky-800', default => 'bg-amber-100 text-amber-800' } }}">
-                                        {{ ucfirst($assessment->status) }}
+                                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ match (true) { $assessment->status === 'paid' => 'bg-emerald-100 text-emerald-800', $assessment->status === 'waived' => 'bg-slate-100 text-slate-700', $isOverdue => 'bg-red-100 text-red-800', $assessment->status === 'partial' => 'bg-sky-100 text-sky-800', default => 'bg-amber-100 text-amber-800' } }}">
+                                        {{ $isOverdue ? ($assessment->status === 'partial' ? 'Overdue (Partial)' : 'Overdue') : ucfirst($assessment->status) }}
                                     </span>
                                 </td>
                             </tr>

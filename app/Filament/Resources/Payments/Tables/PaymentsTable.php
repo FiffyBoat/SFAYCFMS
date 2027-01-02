@@ -13,6 +13,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -42,9 +43,17 @@ class PaymentsTable
                     ->money('GHS')
                     ->sortable(),
                 TextColumn::make('allocated_total')
-                    ->label('Allocated')
-                    ->money('GHS')
-                    ->placeholder('GH₵0.00')
+                    ->label('Allocated / Credit')
+                    ->formatStateUsing(function (Payment $record): string {
+                        $allocated = (float) ($record->allocated_total ?? 0);
+                        $credit = max(round((float) $record->amount - $allocated, 2), 0.0);
+
+                        if ($record->status === 'verified' && $credit > 0) {
+                            return 'GH₵ '.number_format($allocated, 2).' (Credit: GH₵ '.number_format($credit, 2).')';
+                        }
+
+                        return 'GH₵ '.number_format($allocated, 2);
+                    })
                     ->toggleable(),
                 TextColumn::make('method')
                     ->badge()
@@ -91,14 +100,23 @@ class PaymentsTable
                     ->label('Verify')
                     ->icon(Heroicon::OutlinedCheckCircle)
                     ->color('success')
-                    ->requiresConfirmation()
+                    ->form([
+                        Toggle::make('auto_allocate')
+                            ->label('Auto-allocate to oldest unpaid dues (FIFO)')
+                            ->default(true)
+                            ->helperText('Clears overdue months first (e.g. Jan–Mar). Any leftover stays as Advance Credit for future months.'),
+                    ])
                     ->visible(fn (Payment $record): bool => $record->status === 'pending' && (auth()->user()?->can('payments.verify') ?? false))
-                    ->action(function (Payment $record, VerifyPayment $verifyPayment): void {
+                    ->action(function (Payment $record, array $data, VerifyPayment $verifyPayment): void {
                         try {
-                            $receipt = $verifyPayment->handle($record, auth()->user());
+                            $receipt = $verifyPayment->handle($record, auth()->user(), (bool) ($data['auto_allocate'] ?? true));
+                            $allocated = (float) $record->fresh()->paymentAllocations()->sum('amount');
+                            $credit = max(round((float) $record->amount - $allocated, 2), 0.0);
+                            $creditNote = $credit > 0 ? ' Advance credit remaining: GH₵ '.number_format($credit, 2).'.' : '';
+
                             Notification::make()
                                 ->title('Payment verified')
-                                ->body("Receipt {$receipt->receipt_number} issued and posted to ledger.")
+                                ->body("Receipt {$receipt->receipt_number} issued and posted to ledger.{$creditNote}")
                                 ->success()
                                 ->send();
                         } catch (DomainException $exception) {

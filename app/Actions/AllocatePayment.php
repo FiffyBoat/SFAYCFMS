@@ -112,6 +112,25 @@ class AllocatePayment
         });
     }
 
+    public function allocateAllOpenCredits(): int
+    {
+        $credits = Payment::query()
+            ->where('status', 'verified')
+            ->withSum('paymentAllocations as allocated_total', 'amount')
+            ->orderBy('payment_date')
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (Payment $payment): bool => round((float) $payment->amount - (float) ($payment->allocated_total ?? 0), 2) > 0);
+
+        $allocatedCount = 0;
+
+        foreach ($credits as $payment) {
+            $allocatedCount += $this->allocateFifo($payment);
+        }
+
+        return $allocatedCount;
+    }
+
     private function syncAssessmentStatus(DuesAssessment $assessment, float $totalAllocated): void
     {
         $netDue = round($assessment->net_amount_due, 2);

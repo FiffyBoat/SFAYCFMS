@@ -11,6 +11,10 @@ class CreateUser extends CreateRecord
 
     protected function afterCreate(): void
     {
-        $this->record->syncRoles([$this->data['role']]);
+        $roles = array_values(array_filter((array) ($this->data['roles'] ?? [])));
+
+        if ($roles !== []) {
+            $this->record->syncRoles($roles);
+        }
     }
 }

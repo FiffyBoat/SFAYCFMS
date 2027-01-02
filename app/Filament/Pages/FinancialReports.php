@@ -99,6 +99,8 @@ class FinancialReports extends Page
                         'snapshot_data' => [
                             'report_title' => $this->reportTitle,
                             'verified_income' => round($data['income'], 2),
+                            'cash_collected' => round($data['cashInflow'], 2),
+                            'prepaid_dues_held' => round($data['prepaidAdvanceHeld'], 2),
                             'disbursed_expenses' => round($data['generalExpenses'] + $data['eventExpenses'], 2),
                             'welfare_disbursed' => round($data['welfareDisbursed'], 2),
                             'net_movement' => round($data['net'], 2),

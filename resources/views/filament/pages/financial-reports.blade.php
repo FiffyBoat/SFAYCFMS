@@ -357,10 +357,11 @@
 
         <div class="sfyc-kpi-grid">
             <article class="sfyc-kpi-card">
-                <p class="sfyc-kpi-label">Total verified income</p>
+                <p class="sfyc-kpi-label">Total period income (earned)</p>
                 <p class="sfyc-kpi-value sfyc-text-success">GH₵ {{ number_format($report['income'], 2) }}</p>
                 <p class="sfyc-kpi-sub">
                     Dues: GH₵ {{ number_format($report['duesIncome'], 2) }} · Other: GH₵ {{ number_format($report['otherIncome'], 2) }} · Events: GH₵ {{ number_format($report['eventIncome'], 2) }}
+                    <br>Cash collected: GH₵ {{ number_format($report['cashInflow'], 2) }} · Advance held: GH₵ {{ number_format($report['prepaidAdvanceHeld'], 2) }}
                 </p>
             </article>
 
@@ -395,8 +396,8 @@
 
         <div class="sfyc-two-col">
             <x-filament::section
-                heading="Monthly cash movement"
-                description="Verified inflows vs disbursed expenses, events & welfare"
+                heading="Monthly performance &amp; cash flow"
+                description="Period-earned dues, other income &amp; events vs outflows"
                 :icon="\Filament\Support\Icons\Heroicon::OutlinedBanknotes"
             >
                 <div class="sfyc-table-wrap">
@@ -456,11 +457,19 @@
                             <dd class="sfyc-dl-val">GH₵ {{ number_format($report['duesAssessed'], 2) }}</dd>
                         </div>
                         <div class="sfyc-dl-row">
-                            <dt class="sfyc-dl-label">Dues collected &amp; allocated</dt>
+                            <dt class="sfyc-dl-label">Dues earned for this period</dt>
                             <dd class="sfyc-dl-val sfyc-text-success">
                                 GH₵ {{ number_format($report['duesPaid'], 2) }}
                                 ({{ number_format($report['collectionRate'], 1) }}%)
                             </dd>
+                        </div>
+                        <div class="sfyc-dl-row">
+                            <dt class="sfyc-dl-label">Dues cash/MoMo collected in period</dt>
+                            <dd class="sfyc-dl-val">GH₵ {{ number_format($report['duesCashCollected'], 2) }}</dd>
+                        </div>
+                        <div class="sfyc-dl-row">
+                            <dt class="sfyc-dl-label">Advance dues held (for later months)</dt>
+                            <dd class="sfyc-dl-val">GH₵ {{ number_format($report['prepaidAdvanceHeld'], 2) }}</dd>
                         </div>
                         <div class="sfyc-dl-row">
                             <dt class="sfyc-dl-label">Outstanding arrears (period)</dt>
@@ -488,7 +497,7 @@
                 >
                     <dl class="sfyc-dl">
                         <div class="sfyc-dl-row">
-                            <dt class="sfyc-dl-label">Member dues &amp; levy payments</dt>
+                            <dt class="sfyc-dl-label">Member dues &amp; levies (period share)</dt>
                             <dd class="sfyc-dl-val sfyc-text-success">GH₵ {{ number_format($report['duesIncome'], 2) }}</dd>
                         </div>
                         <div class="sfyc-dl-row">

@@ -14,9 +14,9 @@ class VerifyPayment
 {
     public function __construct(private readonly RecordPaymentJournalEntry $recordJournalEntry) {}
 
-    public function handle(Payment $payment, User $verifiedBy): Receipt
+    public function handle(Payment $payment, User $verifiedBy, bool $autoAllocate = true): Receipt
     {
-        return DB::transaction(function () use ($payment, $verifiedBy): Receipt {
+        return DB::transaction(function () use ($payment, $verifiedBy, $autoAllocate): Receipt {
             $payment = Payment::query()
                 ->lockForUpdate()
                 ->findOrFail($payment->getKey());
@@ -37,12 +37,18 @@ class VerifyPayment
 
             $this->recordJournalEntry->handle($payment->load('member'));
 
-            return Receipt::query()->create([
+            $receipt = Receipt::query()->create([
                 'payment_id' => $payment->getKey(),
                 'receipt_number' => 'SFYC-RCPT-'.str_pad((string) $payment->getKey(), 8, '0', STR_PAD_LEFT),
                 'verification_code' => strtoupper(Str::random(12)),
                 'issued_at' => now(),
             ]);
+
+            if ($autoAllocate) {
+                app(AllocatePayment::class)->allocateFifo($payment);
+            }
+
+            return $receipt;
         });
     }
 }

@@ -12,8 +12,10 @@ class EditUser extends EditRecord
 
     protected function afterSave(): void
     {
-        if (filled($this->data['role'] ?? null)) {
-            $this->record->syncRoles([$this->data['role']]);
+        $roles = array_values(array_filter((array) ($this->data['roles'] ?? [])));
+
+        if ($roles !== []) {
+            $this->record->syncRoles($roles);
         }
     }
 
